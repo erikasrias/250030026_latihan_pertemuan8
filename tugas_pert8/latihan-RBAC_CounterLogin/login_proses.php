@@ -1,0 +1,28 @@
+<?php
+include 'user.php';
+session_start();
+
+$username = $_POST['username'];
+$password = $_POST['password'];
+
+$user = new users();
+$dataUser = $user->getUserByUsername($username);
+
+if ($dataUser && password_verify($password, $dataUser['password'])) {
+    session_regenerate_id(true);               
+    $_SESSION['is_login'] = true;
+    $_SESSION['username'] = $username;
+    $_SESSION['role']     = $dataUser['role']; 
+
+    
+    if ($dataUser['role'] === 'admin') {
+        header("Location: admin.php");
+    } elseif ($dataUser['role'] === 'editor') {
+        header("Location: editor.php");
+    } else {
+        header("Location: dashboard.php");
+    }
+    exit();
+} else {
+    echo "Username atau password salah. <a href='login.php'>Coba lagi</a>";
+}
